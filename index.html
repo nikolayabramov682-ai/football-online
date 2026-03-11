@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ ФутболОнлайн</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#071016;color:#fff;font-family:'Nunito',sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;}
+
+/* ── SCREENS ── */
+.screen{display:none;width:100%;max-width:920px;padding:16px}
+.screen.on{display:block}
+
+/* ── MENU ── */
+.logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,8vw,96px);
+  letter-spacing:6px;text-align:center;line-height:1;
+  background:linear-gradient(135deg,#00e676 0%,#1976d2 50%,#fff 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:4px}
+.logo-sub{text-align:center;color:#4a6070;font-size:13px;letter-spacing:.15em;margin-bottom:28px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:480px;margin:0 auto}
+.mbtn{padding:20px 14px;border-radius:18px;border:2px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.04);cursor:pointer;text-align:center;transition:all .18s;color:#fff}
+.mbtn:hover{border-color:#00e676;background:rgba(0,230,118,.07);transform:translateY(-3px)}
+.mbtn-icon{font-size:34px;display:block;margin-bottom:8px}
+.mbtn-title{font-size:15px;font-weight:900;display:block}
+.mbtn-desc{font-size:11px;color:#4a6070;margin-top:3px;display:block}
+
+/* ── TEAM SELECT ── */
+.stitle{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;
+  text-align:center;color:#00e676;margin-bottom:4px}
+.ssub{text-align:center;color:#4a6070;font-size:12px;margin-bottom:20px}
+.teams-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.tcard{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:14px 6px;text-align:center;cursor:pointer;transition:all .18s}
+.tcard:hover{transform:translateY(-3px);border-color:var(--tc)}
+.tcard.sel{border-color:var(--tc);background:rgba(0,230,118,.07);box-shadow:0 0 18px rgba(0,230,118,.15)}
+.tcard-badge{font-size:38px;display:block;margin-bottom:6px}
+.tcard-name{font-size:10px;font-weight:900;color:#fff}
+.tcard-stars{color:#ffc107;font-size:10px;margin-top:2px}
+.tcard-style{font-size:9px;color:#4a6070;margin-top:2px}
+
+/* ── BTNs ── */
+.btn-go{display:block;width:100%;padding:15px;
+  background:linear-gradient(135deg,#00b050,#006b2e);
+  border:none;border-radius:14px;color:#fff;
+  font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;
+  cursor:pointer;transition:all .18s;
+  box-shadow:0 4px 18px rgba(0,176,80,.25);}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,176,80,.4)}
+.btn-go:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-back{display:inline-block;padding:8px 18px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#4a6070;
+  cursor:pointer;font-family:'Nunito',sans-serif;font-size:12px;margin-bottom:16px;
+  transition:all .18s;}
+.btn-back:hover{color:#fff}
+
+/* ── LOBBY ── */
+.lcode{font-family:'Bebas Neue',sans-serif;font-size:68px;letter-spacing:14px;
+  text-align:center;color:#ffc107;
+  background:rgba(255,193,7,.07);border:2px solid rgba(255,193,7,.25);
+  border-radius:18px;padding:14px;margin:12px 0}
+.lhint{text-align:center;color:#4a6070;font-size:12px;margin-bottom:18px}
+.lstatus{text-align:center;font-size:14px;margin:10px 0}
+.lteaminfo{text-align:center;color:#4a6070;font-size:13px;margin-top:10px}
+
+/* ── JOIN ── */
+.code-inp{width:100%;background:rgba(255,255,255,.06);
+  border:2px solid rgba(255,255,255,.12);border-radius:12px;
+  padding:14px 18px;color:#fff;
+  font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:8px;
+  text-align:center;outline:none;margin-bottom:14px;transition:border-color .2s}
+.code-inp:focus{border-color:#00e676}
+.code-inp::placeholder{color:rgba(255,255,255,.15);font-size:16px;letter-spacing:2px}
+.err-msg{color:#ff5252;font-size:12px;text-align:center;margin-top:8px;min-height:16px}
+
+/* ── GAME SCREEN ── */
+#gameScreen{padding:6px;max-width:100%}
+#hud{display:flex;align-items:center;justify-content:space-between;
+  padding:6px 16px;background:rgba(0,0,0,.5);border-radius:12px;margin-bottom:6px}
+.hud-side{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900}
+.hud-score-wrap{text-align:center}
+.hud-score{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:8px}
+.hud-time{font-family:'Bebas Neue',sans-serif;font-size:13px;color:#4a6070;letter-spacing:2px}
+#canvas{display:block;border-radius:10px;
+  box-shadow:0 0 40px rgba(0,200,80,.1);
+  cursor:crosshair;max-width:100%;width:100%}
+.ctrl-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+  padding:6px;font-size:10px;color:#2a4050;margin-top:4px}
+.ctrl-item{background:rgba(255,255,255,.04);padding:2px 10px;border-radius:6px}
+
+/* ── OVERLAYS ── */
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.82);
+  backdrop-filter:blur(8px);display:none;
+  align-items:center;justify-content:center;z-index:200}
+.ovl.show{display:flex}
+.ovl-card{background:#0d1e2e;border:2px solid rgba(0,230,118,.2);
+  border-radius:24px;padding:36px 40px;text-align:center;max-width:420px;width:90%}
+.ovl-icon{font-size:60px;display:block;margin-bottom:12px}
+.ovl-title{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:4px;margin-bottom:6px}
+.ovl-score{font-size:22px;font-weight:900;margin-bottom:14px}
+.ovl-msg{color:#4a6070;font-size:13px;line-height:1.6;margin-bottom:22px}
+
+.flash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,5vw,64px);letter-spacing:5px;
+  background:rgba(0,0,0,.75);padding:14px 36px;border-radius:14px;
+  z-index:150;display:none;pointer-events:none}
+.flash.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- MENU -->
+<div class="screen on" id="menuScreen">
+  <div class="logo">ФУТБОЛ<br>ОНЛАЙН</div>
+  <p class="logo-sub">МУЛЬТИПЛЕЕР · 5 НА 5 · 90 МИНУТ</p>
+  <div class="menu-grid">
+    <div class="mbtn" onclick="goCreate()">
+      <span class="mbtn-icon">🏟️</span>
+      <span class="mbtn-title">Создать матч</span>
+      <span class="mbtn-desc">Выбери команду и жди друга</span>
+    </div>
+    <div class="mbtn" onclick="goJoin()">
+      <span class="mbtn-icon">🔗</span>
+      <span class="mbtn-title">Присоединиться</span>
+      <span class="mbtn-desc">Введи код от друга</span>
+    </div>
+    <div class="mbtn" onclick="goMystery()">
+      <span class="mbtn-icon">🎭</span>
+      <span class="mbtn-title">Таинственный матч</span>
+      <span class="mbtn-desc">Команды откроются в начале!</span>
+    </div>
+    <div class="mbtn" onclick="goJoinMystery()">
+      <span class="mbtn-icon">🎲</span>
+      <span class="mbtn-title">Вступить в тайный</span>
+      <span class="mbtn-desc">Подключись к загадочному матчу</span>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM SELECT -->
+<div class="screen" id="teamScreen">
+  <button class="btn-back" onclick="toMenu()">← Назад</button>
+  <div class="stitle" id="teamTitle">ВЫБЕРИ КОМАНДУ</div>
+  <p class="ssub">Каждая команда имеет свой стиль игры</p>
+  <div class="teams-grid" id="teamsGrid"></div>
+  <button class="btn-go" id="teamConfirmBtn" disabled>Подтвердить →</button>
+</div>
+
+<!-- LOBBY HOST -->
+<div class="screen" id="lobbyScreen">
+  <button class="btn-back" onclick="toMenu()">← Отмена</button>
+  <div class="stitle">ЖДИ ДРУГА</div>
+  <p class="ssub">Отправь этот код другу — он вводит его на главном экране</p>
+  <div class="lcode" id="lobbyCode">-----</div>
+  <p class="lhint">📲 Скопируй код и отправь другу в мессенджере</p>
+  <div class="lstatus" id="lobbyStatus">⏳ Ожидаем второго игрока...</div>
+  <div class="lteaminfo" id="lobbyTeamInfo"></div>
+</div>
+
+<!-- JOIN -->
+<div class="screen" id="joinScreen">
+  <button class="btn-back" onclick="toMenu()">← Назад</button>
+  <div class="stitle" id="joinTitle">ВВЕДИ КОД</div>
+  <p class="ssub">Попроси друга прислать код матча</p>
+  <input class="code-inp" id="codeInput" placeholder="XXXXX" maxlength="5"
+    oninput="this.value=this.value.toUpperCase()">
+  <button class="btn-go" id="joinConfirmBtn">Войти →</button>
+  <div class="err-msg" id="joinErr"></div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="gameScreen">
+  <div id="hud">
+    <div class="hud-side"><span id="hb0">🔵</span><span id="hn0">Команда 1</span></div>
+    <div class="hud-score-wrap">
+      <div class="hud-score"><span id="hs0">0</span> : <span id="hs1">0</span></div>
+      <div class="hud-time" id="ht">90:00</div>
+    </div>
+    <div class="hud-side" style="flex-direction:row-reverse"><span id="hb1">🔴</span><span id="hn1">Команда 2</span></div>
+  </div>
+  <canvas id="canvas" width="1200" height="700"></canvas>
+  <div class="ctrl-row">
+    <span class="ctrl-item">↑↓←→ / WASD — двигать игрока</span>
+    <span class="ctrl-item">Клик по полю — удар в точку</span>
+    <span class="ctrl-item">Пробел — удар в ворота</span>
+  </div>
+</div>
+
+<!-- OVERLAYS -->
+<div class="ovl" id="goalOvl">
+  <div class="ovl-card">
+    <span class="ovl-icon" id="goalIcon">⚽</span>
+    <div class="ovl-title" id="goalTitle">ГОЛ!</div>
+    <div class="ovl-score" id="goalScore">0 : 0</div>
+  </div>
+</div>
+
+<div class="ovl" id="endOvl">
+  <div class="ovl-card">
+    <span class="ovl-icon" id="endIcon">🏆</span>
+    <div class="ovl-title" id="endTitle">КОНЕЦ</div>
+    <div class="ovl-score" id="endScore">0 : 0</div>
+    <div class="ovl-msg" id="endMsg"></div>
+    <button class="btn-go" onclick="location.reload()">В главное меню</button>
+  </div>
+</div>
+
+<div class="flash" id="flash"></div>
+
+<script>
+// ── TEAMS DATA ───────────────────────────────────────────────
+const TEAMS = {
+  real:   {id:'real',   name:'Реал Мадрид', badge:'👑', c1:'#ffffff', c2:'#00529f', stars:'★★★★★', style:'Атака', rt:99},
+  barca:  {id:'barca',  name:'Барселона',   badge:'🔵', c1:'#a50044', c2:'#004d98', stars:'★★★★★', style:'Пас',   rt:97},
+  city:   {id:'city',   name:'Ман Сити',    badge:'🩵', c1:'#6cabdd', c2:'#1c2c5b', stars:'★★★★★', style:'Прессинг', rt:98},
+  bayern: {id:'bayern', name:'Бавария',     badge:'🔴', c1:'#dc052d', c2:'#0066b2', stars:'★★★★☆', style:'Мощь',  rt:96},
+  psg:    {id:'psg',    name:'ПСЖ',         badge:'🔷', c1:'#004170', c2:'#da291c', stars:'★★★★☆', style:'Звёзды',rt:97},
+};
+const TLIST = Object.values(TEAMS);
+
+// ── STATE ─────────────────────────────────────────────────────
+let ws=null, mySide=-1, myTeamId=null, pendingJoinCode='', pendingJoinMystery=false;
+let gameState=null;
+
+// ── SCREENS ──────────────────────────────────────────────────
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+function toMenu(){disconnectWS();show('menuScreen');}
+
+// ── TEAM GRID ─────────────────────────────────────────────────
+let onTeamConfirm=null;
+function buildTeamGrid(onConfirm){
+  onTeamConfirm=onConfirm;
+  myTeamId=null;
+  const btn=document.getElementById('teamConfirmBtn');
+  btn.disabled=true; btn.onclick=()=>{if(myTeamId&&onTeamConfirm)onTeamConfirm(myTeamId);};
+  const grid=document.getElementById('teamsGrid');
+  grid.innerHTML='';
+  TLIST.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='tcard'; d.style.setProperty('--tc',t.c1);
+    d.innerHTML=`<span class="tcard-badge">${t.badge}</span>
+      <div class="tcard-name">${t.name}</div>
+      <div class="tcard-stars">${t.stars}</div>
+      <div class="tcard-style">${t.style} · ${t.rt}</div>`;
+    d.onclick=()=>{
+      document.querySelectorAll('.tcard').forEach(c=>c.classList.remove('sel'));
+      d.classList.add('sel'); myTeamId=t.id; btn.disabled=false;
+    };
+    grid.appendChild(d);
+  });
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function goCreate(){
+  buildTeamGrid(teamId=>{
+    connectWS(()=>ws.send(JSON.stringify({type:'create',team:teamId,mysterious:false})));
+    show('lobbyScreen');
+    document.getElementById('lobbyTeamInfo').textContent='Твоя команда: '+TEAMS[teamId].badge+' '+TEAMS[teamId].name;
+  });
+  document.getElementById('teamTitle').textContent='ВЫБЕРИ КОМАНДУ';
+  show('teamScreen');
+}
+
+function goMystery(){
+  connectWS(()=>ws.send(JSON.stringify({type:'create',team:null,mysterious:true})));
+  show('lobbyScreen');
+  document.getElementById('lobbyTeamInfo').textContent='🎭 Таинственный матч — команды откроются при старте!';
+  document.getElementById('lobbyStatus').textContent='⏳ Ожидаем второго игрока...';
+}
+
+function goJoin(){
+  pendingJoinMystery=false;
+  document.getElementById('joinTitle').textContent='ВВЕДИ КОД';
+  document.getElementById('joinConfirmBtn').onclick=()=>{
+    const code=document.getElementById('codeInput').value.trim();
+    if(code.length!==5){document.getElementById('joinErr').textContent='Введи 5 символов';return;}
+    // pick team then join
+    buildTeamGrid(teamId=>{
+      connectWS(()=>ws.send(JSON.stringify({type:'join',code,team:teamId})));
+    });
+    show('teamScreen');
+  };
+  show('joinScreen');
+}
+
+function goJoinMystery(){
+  pendingJoinMystery=true;
+  document.getElementById('joinTitle').textContent='ТАЙНЫЙ МАТЧ — КОД';
+  document.getElementById('joinConfirmBtn').onclick=()=>{
+    const code=document.getElementById('codeInput').value.trim();
+    if(code.length!==5){document.getElementById('joinErr').textContent='Введи 5 символов';return;}
+    connectWS(()=>ws.send(JSON.stringify({type:'join',code,team:null})));
+  };
+  show('joinScreen');
+}
+
+// ── WS ────────────────────────────────────────────────────────
+function connectWS(onOpen){
+  disconnectWS();
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(proto+'://'+location.host);
+  ws.onopen=onOpen;
+  ws.onmessage=e=>handleMsg(JSON.parse(e.data));
+  ws.onerror=()=>alert('Ошибка подключения');
+  ws.onclose=()=>{};
+}
+function disconnectWS(){if(ws){try{ws.close();}catch{}ws=null;}}
+
+function handleMsg(msg){
+  if(msg.type==='created'){
+    mySide=msg.side;
+    document.getElementById('lobbyCode').textContent=msg.code;
+  }
+  else if(msg.type==='error'){
+    document.getElementById('joinErr').textContent=msg.msg;
+  }
+  else if(msg.type==='start'){
+    mySide=msg.side;
+    const t0=TEAMS[msg.teams[0]]||{name:'?',badge:'🎭'};
+    const t1=TEAMS[msg.teams[1]]||{name:'?',badge:'🎭'};
+    document.getElementById('hb0').textContent=t0.badge;
+    document.getElementById('hn0').textContent=t0.name;
+    document.getElementById('hb1').textContent=t1.badge;
+    document.getElementById('hn1').textContent=t1.name;
+    if(msg.mysterious){
+      showFlash('🎭 ТАЙНЫЙ МАТЧ!','#ffc107');
+      setTimeout(()=>showFlash(t0.badge+' '+t0.name+' VS '+t1.badge+' '+t1.name,'#00e676'),2200);
+    }
+    // store team colors
+    gameTeams=msg.teams;
+    show('gameScreen');
+    startInput();
+  }
+  else if(msg.type==='state'){
+    gameState=msg.s;
+    renderGame();
+  }
+  else if(msg.type==='goal'){
+    const mine=msg.side===mySide;
+    document.getElementById('goalIcon').textContent=mine?'⚽🎉':'😤';
+    document.getElementById('goalTitle').textContent=mine?'ГОЛ!':'ПРОПУСТИЛИ!';
+    document.getElementById('goalTitle').style.color=mine?'#00e676':'#ff5252';
+    document.getElementById('goalScore').textContent=msg.score[0]+' : '+msg.score[1];
+    document.getElementById('hs0').textContent=msg.score[0];
+    document.getElementById('hs1').textContent=msg.score[1];
+    showOvl('goalOvl');
+    setTimeout(()=>hideOvl('goalOvl'),2800);
+  }
+  else if(msg.type==='ended'){
+    const s=msg.score;
+    const t0=TEAMS[msg.teams[0]]||{name:'Команда 1'};
+    const t1=TEAMS[msg.teams[1]]||{name:'Команда 2'};
+    document.getElementById('endScore').textContent=s[0]+' : '+s[1];
+    let icon='🤝',title='НИЧЬЯ!',text='Упорный матч — оба показали класс!';
+    if(s[mySide]>s[1-mySide]){icon='🏆';title='ПОБЕДА!';text='Поздравляем! Отличная игра 🎉';}
+    else if(s[mySide]<s[1-mySide]){icon='😔';title='ПОРАЖЕНИЕ';text='Ничего, в следующий раз повезёт!';}
+    document.getElementById('endIcon').textContent=icon;
+    document.getElementById('endTitle').textContent=title;
+    document.getElementById('endMsg').textContent=`${t0.name} ${s[0]} — ${s[1]} ${t1.name}\n${text}`;
+    showOvl('endOvl');
+  }
+  else if(msg.type==='opLeft'){
+    alert('Соперник покинул матч');toMenu();
+  }
+}
+
+function showOvl(id){document.getElementById(id).classList.add('show');}
+function hideOvl(id){document.getElementById(id).classList.remove('show');}
+function showFlash(txt,color='#fff'){
+  const f=document.getElementById('flash');
+  f.textContent=txt;f.style.color=color;f.classList.add('show');
+  setTimeout(()=>f.classList.remove('show'),2000);
+}
+
+// ── INPUT ─────────────────────────────────────────────────────
+const keys={};
+let inputLoop=null;
+let gameTeams=[];
+
+function startInput(){
+  document.addEventListener('keydown',e=>keys[e.code]=true);
+  document.addEventListener('keyup',  e=>keys[e.code]=false);
+
+  const cv=document.getElementById('canvas');
+  cv.addEventListener('click',e=>{
+    if(!ws||ws.readyState!==1) return;
+    const r=cv.getBoundingClientRect();
+    const sx=1200/r.width, sy=700/r.height;
+    const tx=(e.clientX-r.left)*sx, ty=(e.clientY-r.top)*sy;
+    ws.send(JSON.stringify({type:'kick',tx,ty,pwr:14}));
+  });
+
+  if(inputLoop) clearInterval(inputLoop);
+  inputLoop=setInterval(()=>{
+    if(!ws||ws.readyState!==1) return;
+    ws.send(JSON.stringify({
+      type:'input',
+      u:!!(keys.ArrowUp||keys.KeyW),
+      d:!!(keys.ArrowDown||keys.KeyS),
+      l:!!(keys.ArrowLeft||keys.KeyA),
+      r:!!(keys.ArrowRight||keys.KeyD),
+    }));
+    if(keys.Space&&gameState){
+      const gx=mySide===0?1180:20;
+      ws.send(JSON.stringify({type:'kick',tx:gx,ty:350,pwr:17}));
+      keys.Space=false;
+    }
+  },1000/60);
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+const CV=document.getElementById('canvas');
+const CX=CV.getContext('2d');
+const FW=1200,FH=700;
+const GY1=275,GY2=425;
+
+// Pre-build team color lookup
+const TC={};
+Object.values(TEAMS).forEach(t=>TC[t.id]={m:t.c1,a:t.c2});
+
+function renderGame(){
+  if(!gameState) return;
+  const g=gameState;
+  CX.clearRect(0,0,FW,FH);
+  drawField();
+  g.p.forEach(p=>drawPlayer(p,g));
+  drawBall(g.b);
+
+  // HUD time
+  const mins=Math.floor(g.t/60), secs=g.t%60;
+  document.getElementById('ht').textContent=
+    (mins<10?'0':'')+mins+':'+(secs<10?'0':'')+secs;
+}
+
+function drawField(){
+  // Base grass
+  const gr=CX.createLinearGradient(0,0,0,FH);
+  gr.addColorStop(0,'#1b5e32'); gr.addColorStop(.5,'#1e7038'); gr.addColorStop(1,'#1b5e32');
+  CX.fillStyle=gr; CX.fillRect(0,0,FW,FH);
+
+  // Stripe pattern
+  for(let i=0;i<12;i++){
+    CX.fillStyle=i%2===0?'rgba(0,0,0,.06)':'rgba(255,255,255,.025)';
+    CX.fillRect(i*100,0,100,FH);
+  }
+
+  CX.strokeStyle='rgba(255,255,255,.75)';
+  CX.lineWidth=2.5;
+
+  // Pitch border
+  CX.strokeRect(60,60,1080,580);
+
+  // Center line
+  CX.beginPath();CX.moveTo(FW/2,60);CX.lineTo(FW/2,640);CX.stroke();
+
+  // Center circle
+  CX.beginPath();CX.arc(FW/2,FH/2,80,0,Math.PI*2);CX.stroke();
+  CX.fillStyle='rgba(255,255,255,.6)';
+  CX.beginPath();CX.arc(FW/2,FH/2,4,0,Math.PI*2);CX.fill();
+
+  // Penalty boxes
+  CX.strokeRect(60,215,145,270);
+  CX.strokeRect(995,215,145,270);
+
+  // Goal boxes
+  CX.strokeRect(60,295,55,110);
+  CX.strokeRect(1085,295,55,110);
+
+  // Penalty spots
+  CX.fillStyle='rgba(255,255,255,.6)';
+  CX.beginPath();CX.arc(165,FH/2,4,0,Math.PI*2);CX.fill();
+  CX.beginPath();CX.arc(1035,FH/2,4,0,Math.PI*2);CX.fill();
+
+  // Goals
+  CX.fillStyle='rgba(255,255,255,.1)';
+  CX.fillRect(15,GY1,45,GY2-GY1);
+  CX.fillRect(1140,GY1,45,GY2-GY1);
+  CX.strokeStyle='rgba(255,255,255,.9)';
+  CX.lineWidth=3;
+  CX.strokeRect(15,GY1,45,GY2-GY1);
+  CX.strokeRect(1140,GY1,45,GY2-GY1);
+
+  // Goal netting
+  CX.strokeStyle='rgba(255,255,255,.25)';
+  CX.lineWidth=0.8;
+  for(let y=GY1;y<GY2;y+=15){
+    CX.beginPath();CX.moveTo(16,y);CX.lineTo(59,y);CX.stroke();
+    CX.beginPath();CX.moveTo(1141,y);CX.lineTo(1184,y);CX.stroke();
+  }
+  for(let x=16;x<60;x+=12){
+    CX.beginPath();CX.moveTo(x,GY1);CX.lineTo(x,GY2);CX.stroke();
+    CX.beginPath();CX.moveTo(1140+x-16,GY1);CX.lineTo(1140+x-16,GY2);CX.stroke();
+  }
+}
+
+function drawPlayer(p,g){
+  const t=TC[gameTeams[p.s]]||{m:p.s===0?'#3399ff':'#ff4444',a:'#fff'};
+  const isCtrl=p.s===mySide; // our side
+
+  CX.save();
+  CX.translate(p.x,p.y);
+
+  // Shadow
+  CX.fillStyle='rgba(0,0,0,.22)';
+  CX.beginPath();CX.ellipse(0,18,13,5,0,0,Math.PI*2);CX.fill();
+
+  // Body circle
+  CX.beginPath();CX.arc(0,0,16,0,Math.PI*2);
+  CX.fillStyle=t.m;CX.fill();
+  CX.strokeStyle=isCtrl?'#ffd700':t.a;
+  CX.lineWidth=isCtrl?3:1.5;
+  CX.stroke();
+
+  // Inner circle (shirt detail)
+  CX.beginPath();CX.arc(0,0,8,0,Math.PI*2);
+  CX.fillStyle=t.a+'44';CX.fill();
+
+  // Role label
+  CX.fillStyle=isCtrl?'#000':'rgba(255,255,255,.9)';
+  CX.font='bold 8px Nunito,sans-serif';
+  CX.textAlign='center';CX.textBaseline='middle';
+  CX.fillText(p.r==='gk'?'GK':p.r==='def'?'D':'F',0,0);
+
+  // Arrow for our controlled player
+  if(isCtrl){
+    CX.fillStyle='#ffd700';
+    CX.font='11px sans-serif';CX.textAlign='center';
+    CX.fillText('▼',0,-24);
+  }
+
+  CX.restore();
+}
+
+function drawBall(b){
+  CX.save();CX.translate(b.x,b.y);
+
+  // Shadow
+  CX.fillStyle='rgba(0,0,0,.28)';
+  CX.beginPath();CX.ellipse(2,12,9,4,0,0,Math.PI*2);CX.fill();
+
+  // Ball gradient
+  const bg=CX.createRadialGradient(-3,-3,1,0,0,11);
+  bg.addColorStop(0,'#fff');bg.addColorStop(.7,'#ccc');bg.addColorStop(1,'#999');
+  CX.beginPath();CX.arc(0,0,11,0,Math.PI*2);
+  CX.fillStyle=bg;CX.fill();
+  CX.strokeStyle='#555';CX.lineWidth=1.2;CX.stroke();
+
+  // Pentagons
+  CX.strokeStyle='rgba(0,0,0,.4)';CX.lineWidth=0.7;
+  for(let i=0;i<5;i++){
+    const a=(i/5)*Math.PI*2-Math.PI/2;
+    CX.beginPath();CX.arc(Math.cos(a)*5.5,Math.sin(a)*5.5,3,0,Math.PI*2);CX.stroke();
+  }
+  // Center dot
+  CX.fillStyle='rgba(0,0,0,.25)';
+  CX.beginPath();CX.arc(0,0,2,0,Math.PI*2);CX.fill();
+
+  CX.restore();
+}
+</script>
+</body>
+</html>
